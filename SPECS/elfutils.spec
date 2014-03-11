@@ -1,7 +1,7 @@
 Name: elfutils
 Summary: A collection of utilities and DSOs to handle compiled objects
-Version: 0.157
-%global baserelease 2
+Version: 0.158
+%global baserelease 3
 URL: https://fedorahosted.org/elfutils/
 %global source_url http://fedorahosted.org/releases/e/l/elfutils/%{version}/
 License: GPLv3+ and (GPLv2+ or LGPLv3+)
@@ -46,10 +46,12 @@ Source: %{?source_url}%{name}-%{version}.tar.bz2
 Patch1: %{?source_url}elfutils-robustify.patch
 Patch2: %{?source_url}elfutils-portability.patch
 
+Patch3: elfutils-0.158-mod-e_type.patch
+
 %if !%{compat}
 Release: %{baserelease}%{?dist}
 %else
-Release: 0.%{baserelease}
+Release: 2.%{baserelease}
 %endif
 
 Requires: elfutils-libelf%{depsuffix} = %{version}-%{release}
@@ -209,6 +211,8 @@ sed -i.scanf-m -e 's/%m/%a/g' src/addr2line.c tests/line2addr.c
 %endif
 %endif
 
+%patch3 -p1 -b .e_type
+
 find . -name \*.sh ! -perm -0100 -print | xargs chmod +x
 
 %build
@@ -272,6 +276,7 @@ rm -rf ${RPM_BUILD_ROOT}
 %{_bindir}/eu-ranlib
 %{_bindir}/eu-readelf
 %{_bindir}/eu-size
+%{_bindir}/eu-stack
 %{_bindir}/eu-strings
 %{_bindir}/eu-strip
 #%%{_bindir}/eu-ld
@@ -323,6 +328,18 @@ rm -rf ${RPM_BUILD_ROOT}
 %{_libdir}/libelf.a
 
 %changelog
+* Tue Mar 11 2014 Mark Wielaard <mjw@redhat.com> - 0.158-3
+- Add elfutils-0.158-mod-e_type.patch.
+
+* Fri Jan 24 2014 Daniel Mach <dmach@redhat.com> - 0.158-2
+- Mass rebuild 2014-01-24
+
+* Tue Jan  7 2014 Petr Machata <pmachata@redhat.com> - 0.158-1
+- Update to 0.158.  Add eu-stack.
+
+* Fri Dec 27 2013 Daniel Mach <dmach@redhat.com> - 0.157-3
+- Mass rebuild 2013-12-27
+
 * Wed Oct  9 2013 Mark Wielaard <mjw@redhat.com> 0.157-2
 - Show tests/test-suite.log in build.log when make check fails.
 
