@@ -1,7 +1,7 @@
 Name: elfutils
 Summary: A collection of utilities and DSOs to handle compiled objects
-Version: 0.160
-%global baserelease 1
+Version: 0.163
+%global baserelease 3
 URL: https://fedorahosted.org/elfutils/
 %global source_url http://fedorahosted.org/releases/e/l/elfutils/%{version}/
 License: GPLv3+ and (GPLv2+ or LGPLv3+)
@@ -44,7 +44,10 @@ Group: Development/Tools
 
 Source: %{?source_url}%{name}-%{version}.tar.bz2
 
-Patch1: %{?source_url}elfutils-portability.patch
+Patch1: %{?source_url}elfutils-portability-%{version}.patch
+
+Patch2: elfutils-0.163-elflint-bad-nobits.patch
+Patch3: elfutils-0.163-readelf-n-undefined-shift.patch
 
 %if !%{compat}
 Release: %{baserelease}%{?dist}
@@ -65,8 +68,6 @@ BuildRequires: flex >= 2.5.4a
 BuildRequires: bzip2
 %if !%{compat}
 BuildRequires: gcc >= 3.4
-# Need <byteswap.h> that gives unsigned bswap_16 etc.
-BuildRequires: glibc-headers >= 2.3.4-11
 %else
 BuildRequires: gcc >= 3.2
 %endif
@@ -207,6 +208,9 @@ sed -i.scanf-m -e 's/%m/%a/g' src/addr2line.c tests/line2addr.c
 %endif
 %endif
 
+%patch2 -p1 -b .bad.nobits
+%patch3 -p1 -b .right_shift
+
 find . -name \*.sh ! -perm -0100 -print | xargs chmod +x
 
 %build
@@ -300,6 +304,7 @@ rm -rf ${RPM_BUILD_ROOT}
 %{_includedir}/dwarf.h
 %dir %{_includedir}/elfutils
 %{_includedir}/elfutils/elf-knowledge.h
+%{_includedir}/elfutils/known-dwarf.h
 %{_includedir}/elfutils/libasm.h
 %{_includedir}/elfutils/libebl.h
 %{_includedir}/elfutils/libdw.h
@@ -334,6 +339,20 @@ rm -rf ${RPM_BUILD_ROOT}
 %{_libdir}/libelf.a
 
 %changelog
+* Mon Sep 14 2015 Mark Wielaard <mjw@redhat.com> - 0.163-3
+- Add elfutils-0.163-readelf-n-undefined-shift.patch (#1262839)
+
+* Tue Aug 11 2015 Mark Wielaard <mjw@redhat.com> - 0.163-2
+- Add elfutils-0.163-elflint-bad-nobits.patch (#1251698)
+
+* Fri Jun 19 2015 Mark Wielaard <mjw@redhat.com> - 0.163-1
+- Update to 0.163
+
+* Thu Jun 11 2015 Mark Wielaard <mjw@redhat.com> - 0.162-1
+- Update to 0.162 (#1224169, #1223462, #1207799)
+- Include elfutils/known-dwarf.h
+- Drop BuildRequires glibc-headers
+
 * Wed Aug 27 2014 Mark Wielaard <mjw@redhat.com> - 0.160-1
 - Update to 0.160.
 
