@@ -213,6 +213,10 @@ profiling) of processes.
 # are executable.
 find . -name \*.sh ! -perm -0100 -print | xargs chmod +x
 
+%ifarch %{arm}
+echo -e '"dwarf: arm needs debuginfo installed for all libraries"\nexit 77' > tests/run-backtrace-native-core.sh
+%endif
+
 %build
 # Remove -Wall from default flags.  The makefiles enable enough warnings
 # themselves, and they use -Werror.  Appending -Wall defeats the cases where
@@ -340,6 +344,9 @@ fi
 %endif
 
 %changelog
+* Wed May 22 2019 Pablo Greco <pgreco@centosproject.org> - 0.174-6
+- Disable failing test on arm
+
 * Mon Dec  3 2018 Mark Wielaard <mjw@redhat.com> - 0.174-6
 - Add elfutils-0.174-gnu-props-32.patch.
 
