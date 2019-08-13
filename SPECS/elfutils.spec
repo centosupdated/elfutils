@@ -181,7 +181,7 @@ profiling) of processes.
 find . -name \*.sh ! -perm -0100 -print | xargs chmod +x
 
 %ifarch %{arm}
-echo -e '"dwarf: arm needs debuginfo installed for all libraries"\nexit 77' > tests/run-backtrace
+echo -e '"dwarf: arm needs debuginfo installed for all libraries"\nexit 77' > tests/run-backtrace-native-core.sh
 %endif
 
 %build
