@@ -1,7 +1,7 @@
 Name: elfutils
 Summary: A collection of utilities and DSOs to handle ELF files and DWARF data
-Version: 0.174
-%global baserelease 6
+Version: 0.176
+%global baserelease 5
 URL: http://elfutils.org/
 %global source_url ftp://sourceware.org/pub/elfutils/%{version}/
 License: GPLv3+ and (GPLv2+ or LGPLv3+)
@@ -20,16 +20,10 @@ Release: %{baserelease}%{?dist}
 Source: %{?source_url}%{name}-%{version}.tar.bz2
 
 # Patches
-Patch1: elfutils-0.173-new-notes-hack.patch
-Patch2: elfutils-0.174-strip-unstrip-group.patch
-Patch3: elfutils-0.174-libdwfl-sanity-check-core-reads.patch
-Patch4: elfutils-0.174-size-rec-ar.patch
-Patch5: elfutils-0.174-ar-sh_entsize-zero.patch
-Patch6: elfutils-0.174-x86_64_unwind.patch
-Patch7: elfutils-0.174-gnu-property-note.patch
-Patch8: elfutils-0.174-version-note.patch
-Patch9: elfutils-0.174-gnu-attribute-note.patch
-Patch10: elfutils-0.174-gnu-props-32.patch
+Patch1: elfutils-0.176-gcc-pr88835.patch
+Patch2: elfutils-0.176-xlate-note.patch
+Patch3: elfutils-0.176-elf-update.patch
+Patch4: elfutils-0.176-strip-symbols-illformed.patch
 
 Requires: elfutils-libelf%{depsuffix} = %{version}-%{release}
 Requires: elfutils-libs%{depsuffix} = %{version}-%{release}
@@ -198,24 +192,14 @@ profiling) of processes.
 %setup -q
 
 # Apply patches
-%patch1 -p1 -b .notes_hack
-%patch2 -p1 -b .strip_unstrip_group
-%patch3 -p1 -b .sanity_check_core_reads
-%patch4 -p1 -b .size_rec_ar
-%patch5 -p1 -b .ar_sh_entsize_zero
-%patch6 -p1 -b .x86_64_unwind
-%patch7 -p1 -b .gnu_prop_note
-%patch8 -p1 -b .version_note
-%patch9 -p1 -b .gnu_attr_note
-%patch10 -p1 -b .gnu_prop_32
+%patch1 -p1 -b .gcc-pr88835
+%patch2 -p1 -b .xlate-note
+%patch3 -p1 -b .elf-update
+%patch4 -p1 -b .strip-illformed
 
 # In case the above patches added any new test scripts, make sure they
 # are executable.
 find . -name \*.sh ! -perm -0100 -print | xargs chmod +x
-
-%ifarch %{arm}
-echo -e '"dwarf: arm needs debuginfo installed for all libraries"\nexit 77' > tests/run-backtrace-native-core.sh
-%endif
 
 %build
 # Remove -Wall from default flags.  The makefiles enable enough warnings
@@ -225,6 +209,7 @@ echo -e '"dwarf: arm needs debuginfo installed for all libraries"\nexit 77' > te
 # doesn't work without -Wformat (enabled by -Wall).
 RPM_OPT_FLAGS="${RPM_OPT_FLAGS/-Wall/}"
 RPM_OPT_FLAGS="${RPM_OPT_FLAGS} -Wformat"
+
 
 trap 'cat config.log' EXIT
 %configure CFLAGS="$RPM_OPT_FLAGS -fexceptions"
@@ -344,8 +329,23 @@ fi
 %endif
 
 %changelog
-* Wed May 22 2019 Pablo Greco <pgreco@centosproject.org> - 0.174-6
-- Disable failing test on arm
+* Fri Jul  5 2019 Mark Wielaard <mjw@redhat.com> - 0.176-5
+- Add elfutils-0.176-strip-symbols-illformed.patch
+
+* Wed Jun  5 2019 Mark Wielaard <mjw@redhat.com> - 0.176-4
+- Add elfutils-0.176-elf-update.patch (#1717349)
+
+* Mon May 13 2019 Mark Wielaard <mjw@redhat.com> - 0.176-3
+- Rebuilt for annobin change.
+
+* Fri May 10 2019 Mark Wielaard <mjw@redhat.com> - 0.176-2
+- Add elfutils-0.176-xlate-note.patch (#1705138)
+
+* Tue May  7 2019 Mark Wielaard <mjw@fedoraproject.org> - 0.176-1
+- New upstream release.
+  - backends: riscv improved core file and return value location support.
+  - Fixes CVE-2019-7146, CVE-2019-7148, CVE-2019-7149, CVE-2019-7150,
+          CVE-2019-7664, CVE-2019-7665.
 
 * Mon Dec  3 2018 Mark Wielaard <mjw@redhat.com> - 0.174-6
 - Add elfutils-0.174-gnu-props-32.patch.
