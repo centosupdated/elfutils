@@ -201,6 +201,10 @@ profiling) of processes.
 # are executable.
 find . -name \*.sh ! -perm -0100 -print | xargs chmod +x
 
+%ifarch %{arm}
+echo -e '"dwarf: arm needs debuginfo installed for all libraries"\nexit 77' > tests/run-backtrace-native-core.sh
+%endif
+
 %build
 # Remove -Wall from default flags.  The makefiles enable enough warnings
 # themselves, and they use -Werror.  Appending -Wall defeats the cases where
