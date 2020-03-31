@@ -1,7 +1,7 @@
 Name: elfutils
 Summary: A collection of utilities and DSOs to handle ELF files and DWARF data
 Version: 0.176
-%global baserelease 2
+%global baserelease 4
 URL: http://elfutils.org/
 %global source_url ftp://sourceware.org/pub/elfutils/%{version}/
 License: GPLv3+ and (GPLv2+ or LGPLv3+)
@@ -21,6 +21,9 @@ Source: %{?source_url}%{name}-%{version}.tar.bz2
 
 # Patches
 Patch1: elfutils-0.176-xlate-note.patch
+Patch2: elfutils-0.176-elf-update.patch
+Patch3: elfutils-0.176-strip-symbols-illformed.patch
+Patch4: elfutils-0.176-dwelf_elf_e_machine_string.patch
 
 Requires: elfutils-libelf%{depsuffix} = %{version}-%{release}
 Requires: elfutils-libs%{depsuffix} = %{version}-%{release}
@@ -175,14 +178,13 @@ profiling) of processes.
 
 # Apply patches
 %patch1 -p1 -b .xlate-note
+%patch2 -p1 -b .elf-update
+%patch3 -p1 -b .strip-illformed
+%patch4 -p1 -b .e_machine
 
 # In case the above patches added any new test scripts, make sure they
 # are executable.
 find . -name \*.sh ! -perm -0100 -print | xargs chmod +x
-
-%ifarch %{arm}
-echo -e '"dwarf: arm needs debuginfo installed for all libraries"\nexit 77' > tests/run-backtrace-native-core.sh
-%endif
 
 %build
 # Remove -Wall from default flags.  The makefiles enable enough warnings
@@ -192,6 +194,7 @@ echo -e '"dwarf: arm needs debuginfo installed for all libraries"\nexit 77' > te
 # doesn't work without -Wformat (enabled by -Wall).
 RPM_OPT_FLAGS="${RPM_OPT_FLAGS/-Wall/}"
 RPM_OPT_FLAGS="${RPM_OPT_FLAGS} -Wformat"
+
 
 trap 'cat config.log' EXIT
 %configure CFLAGS="$RPM_OPT_FLAGS -fexceptions"
@@ -318,6 +321,13 @@ fi
 %endif
 
 %changelog
+* Tue Aug  6 2019 Mark Wielaard <mjw@redhat.com> - 0.176-4
+- Add elfutils-0.176-dwelf_elf_e_machine_string.patch (#1724350)
+
+* Tue Aug  6 2019 Mark Wielaard <mjw@redhat.com> - 0.176-3
+- Add elfutils-0.176-elf-update.patch (#1717351)
+- Add elfutils-0.176-strip-symbols-illformed.patch
+
 * Wed May  1 2019 Mark Wielaard <mjw@fedoraproject.org> - 0.176-2
 - Add elfutils-0.176-xlate-note.patch (#1704754)
 
