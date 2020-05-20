@@ -1,7 +1,7 @@
 Name: elfutils
 Summary: A collection of utilities and DSOs to handle ELF files and DWARF data
 Version: 0.176
-%global baserelease 4
+%global baserelease 5
 URL: http://elfutils.org/
 %global source_url ftp://sourceware.org/pub/elfutils/%{version}/
 License: GPLv3+ and (GPLv2+ or LGPLv3+)
@@ -24,6 +24,7 @@ Patch1: elfutils-0.176-xlate-note.patch
 Patch2: elfutils-0.176-elf-update.patch
 Patch3: elfutils-0.176-strip-symbols-illformed.patch
 Patch4: elfutils-0.176-dwelf_elf_e_machine_string.patch
+Patch5: elfutils-0.176-pt-gnu-prop.patch
 
 Requires: elfutils-libelf%{depsuffix} = %{version}-%{release}
 Requires: elfutils-libs%{depsuffix} = %{version}-%{release}
@@ -181,6 +182,7 @@ profiling) of processes.
 %patch2 -p1 -b .elf-update
 %patch3 -p1 -b .strip-illformed
 %patch4 -p1 -b .e_machine
+%patch5 -p1 -b .pt-gnu-prop
 
 # In case the above patches added any new test scripts, make sure they
 # are executable.
@@ -321,6 +323,9 @@ fi
 %endif
 
 %changelog
+* Wed Mar 18 2020 Mark Wielaard <mjw@redhat.com> - 0.176-5
+- Add elfutils-0.176-gcc-pr88835.patch.
+
 * Tue Aug  6 2019 Mark Wielaard <mjw@redhat.com> - 0.176-4
 - Add elfutils-0.176-dwelf_elf_e_machine_string.patch (#1724350)
 
