@@ -1,6 +1,6 @@
 Name: elfutils
 Version: 0.183
-%global baserelease 1
+%global baserelease 2
 Release: %{baserelease}%{?dist}
 URL: http://elfutils.org/
 %global source_url ftp://sourceware.org/pub/elfutils/%{version}/
@@ -409,6 +409,9 @@ exit 0
 %systemd_postun_with_restart debuginfod.service
 
 %changelog
+* Thu Apr 15 2021 Mohan Boddu <mboddu@redhat.com> - 0.183-2
+- Rebuilt for RHEL 9 BETA on Apr 15th 2021. Related: rhbz#1947937
+
 * Mon Feb  8 2021 Mark Wielaard <mjw@fedoraproject.org> - 0.183-1
 - Upgrade to upstream 0.183
   - debuginfod: New thread-busy metric and more detailed error metrics.
