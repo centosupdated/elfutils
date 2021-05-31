@@ -1,6 +1,6 @@
 Name: elfutils
-Version: 0.183
-%global baserelease 2
+Version: 0.185
+%global baserelease 1
 Release: %{baserelease}%{?dist}
 URL: http://elfutils.org/
 %global source_url ftp://sourceware.org/pub/elfutils/%{version}/
@@ -46,6 +46,7 @@ BuildRequires: zstd
 BuildRequires: iproute
 BuildRequires: bsdtar
 BuildRequires: curl
+BuildRequires: procps
 
 BuildRequires: automake
 BuildRequires: autoconf
@@ -284,7 +285,7 @@ touch ${RPM_BUILD_ROOT}%{_localstatedir}/cache/debuginfod/debuginfod.sqlite
 
 %check
 # Record some build root versions in build.log
-uname -r; rpm -q binutils gcc glibc
+uname -r; rpm -q binutils gcc glibc || true
 
 %make_build -s check || (cat tests/test-suite.log; false)
 
@@ -409,6 +410,14 @@ exit 0
 %systemd_postun_with_restart debuginfod.service
 
 %changelog
+* Mon May 31 2021 Mark Wielaard <mjw@redhat.com> - 0.185-1
+- Upgrade to upstream 0.185
+  - debuginfod-client: Simplify curl handle reuse so downloads which
+                       return an error are retried.
+  - elfcompress: Always exit with code 0 when the operation succeeds
+                 (even when nothing was done). On error the exit code
+                 is now always 1.
+
 * Thu Apr 15 2021 Mohan Boddu <mboddu@redhat.com> - 0.183-2
 - Rebuilt for RHEL 9 BETA on Apr 15th 2021. Related: rhbz#1947937
 
