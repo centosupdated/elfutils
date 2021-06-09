@@ -1,6 +1,6 @@
 Name: elfutils
 Version: 0.185
-%global baserelease 3
+%global baserelease 4
 Release: %{baserelease}%{?dist}
 URL: http://elfutils.org/
 %global source_url ftp://sourceware.org/pub/elfutils/%{version}/
@@ -83,7 +83,8 @@ Requires: elfutils-libelf%{depsuffix} = %{version}-%{release}
 Requires: default-yama-scope
 %endif
 %if 0%{?rhel} >= 8 || 0%{?fedora} >= 20
-Recommends: elfutils-debuginfod-client%{depsuffix} = %{version}-%{release}
+# see Supplements: instead
+# Recommends: elfutils-debuginfod-client%{depsuffix} = %{version}-%{release}
 %else
 Requires: elfutils-debuginfod-client%{depsuffix} = %{version}-%{release}
 %endif
@@ -413,6 +414,9 @@ exit 0
 %systemd_postun_with_restart debuginfod.service
 
 %changelog
+* Wed Jun 16 2021 Frank Ch. Eigler <fche@redhat.com> - 0.185-4
+- RHBZ1947876 - redux.
+
 * Wed Jun 09 2021 Frank Ch. Eigler <fche@redhat.com> - 0.185-3
 - RHBZ1947876 - turn -debuginfod-client into a weak reverse dependency.
 
