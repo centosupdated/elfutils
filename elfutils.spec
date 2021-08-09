@@ -1,6 +1,6 @@
 Name: elfutils
 Version: 0.185
-%global baserelease 4
+%global baserelease 5
 Release: %{baserelease}%{?dist}
 URL: http://elfutils.org/
 %global source_url ftp://sourceware.org/pub/elfutils/%{version}/
@@ -414,6 +414,10 @@ exit 0
 %systemd_postun_with_restart debuginfod.service
 
 %changelog
+* Mon Aug 09 2021 Mohan Boddu <mboddu@redhat.com> - 0.185-5
+- Rebuilt for IMA sigs, glibc 2.34, aarch64 flags
+  Related: rhbz#1991688
+
 * Wed Jun 16 2021 Frank Ch. Eigler <fche@redhat.com> - 0.185-4
 - RHBZ1947876 - redux.
 
