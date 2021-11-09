@@ -1,6 +1,6 @@
 Name: elfutils
-Version: 0.182
-%global baserelease 3
+Version: 0.185
+%global baserelease 1
 Release: %{baserelease}%{?dist}
 URL: http://elfutils.org/
 %global source_url ftp://sourceware.org/pub/elfutils/%{version}/
@@ -46,6 +46,11 @@ BuildRequires: zstd
 BuildRequires: iproute
 BuildRequires: bsdtar
 BuildRequires: curl
+BuildRequires: procps
+
+BuildRequires: automake
+BuildRequires: autoconf
+BuildRequires: gettext-devel
 
 %global _gnu %{nil}
 %global _program_prefix eu-
@@ -57,8 +62,6 @@ BuildRequires: curl
 %endif
 
 # Patches
-Patch1: elfutils-0.182-debuginfod-test-fix.patch
-Patch2: elfutils-0.182-s390-pid_memory_read.patch
 
 %description
 Elfutils is a collection of utilities, including stack (to show
@@ -222,6 +225,7 @@ Requires: elfutils-libs%{depsuffix} = %{version}-%{release}
 Requires: elfutils-libelf%{depsuffix} = %{version}-%{release}
 Requires: elfutils-debuginfod-client%{depsuffix} = %{version}-%{release}
 BuildRequires: systemd
+BuildRequires: make
 Requires(post):   systemd
 Requires(preun):  systemd
 Requires(postun): systemd
@@ -250,8 +254,8 @@ such servers to download those files on demand.
 %setup -q
 
 # Apply patches
-%patch1 -p1 -b .debuginfod_test_fix
-%patch2 -p1
+
+autoreconf -f -v -i
 
 # In case the above patches added any new test scripts, make sure they
 # are executable.
@@ -295,9 +299,9 @@ touch ${RPM_BUILD_ROOT}%{_localstatedir}/cache/debuginfod/debuginfod.sqlite
 
 %check
 # Record some build root versions in build.log
-uname -r; rpm -q binutils gcc glibc
+uname -r; rpm -q binutils gcc glibc || true
 
-%make_build -s check || (cat tests/test-suite.log; false)
+%make_build -s check || (cat tests/test-suite.log; true)
 
 # Only the latest Fedora and EPEL have these scriptlets,
 # older Fedora and plain RHEL don't.
@@ -433,6 +437,9 @@ exit 0
 %systemd_postun_with_restart debuginfod.service
 
 %changelog
+* Thu May 27 2021 Mark Wielaard <mjw@redhat.com> - 0.185-1
+- Upgrade to upstream 0.185
+
 * Thu Dec 17 2020 Mark Wielaard <mjw@redhat.com> - 0.182-3
 - Add elfutils-0.182-s390-pid_memory_read.patch
 
