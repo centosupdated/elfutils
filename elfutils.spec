@@ -15,7 +15,7 @@ Requires: elfutils-libelf%{depsuffix} = %{version}-%{release}
 Requires: elfutils-libs%{depsuffix} = %{version}-%{release}
 %if 0%{?rhel} >= 8 || 0%{?fedora} >= 20
 # see Supplements: instead
-# Recommends: elfutils-debuginfod-client%{depsuffix} = %{version}-%{release}
+# Recommends: elfutils-debuginfod-client%%{depsuffix} = %%{version}-%%{release}
 %else
 Requires: elfutils-debuginfod-client%{depsuffix} = %{version}-%{release}
 %endif
@@ -84,7 +84,7 @@ Requires: default-yama-scope
 %endif
 %if 0%{?rhel} >= 8 || 0%{?fedora} >= 20
 # see Supplements: instead
-# Recommends: elfutils-debuginfod-client%{depsuffix} = %{version}-%{release}
+# Recommends: elfutils-debuginfod-client%%{depsuffix} = %%{version}-%%{release}
 %else
 Requires: elfutils-debuginfod-client%{depsuffix} = %{version}-%{release}
 %endif
@@ -418,7 +418,7 @@ exit 0
 %systemd_postun_with_restart debuginfod.service
 
 %changelog
-* Tue Mar 22 2021 Mark Wielaard <mjw@redhat.com> - 0.186-3
+* Tue Mar 22 2022 Mark Wielaard <mjw@redhat.com> - 0.186-3
 - Remove brew testsuite workarounds
 
 * Thu Feb 10 2022 Frank Ch. Eigler <fche@redhat.com> - 0.186-2
