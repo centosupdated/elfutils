@@ -1,6 +1,6 @@
 Name: elfutils
 Version: 0.186
-%global baserelease 2
+%global baserelease 3
 Release: %{baserelease}%{?dist}
 URL: http://elfutils.org/
 %global source_url ftp://sourceware.org/pub/elfutils/%{version}/
@@ -418,6 +418,9 @@ exit 0
 %systemd_postun_with_restart debuginfod.service
 
 %changelog
+* Tue Mar 22 2021 Mark Wielaard <mjw@redhat.com> - 0.186-3
+- Remove brew testsuite workarounds
+
 * Thu Feb 10 2022 Frank Ch. Eigler <fche@redhat.com> - 0.186-2
 - rhbz2053226: enable debuginfod.centos.org support by default
 
