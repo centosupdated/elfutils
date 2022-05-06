@@ -1,6 +1,6 @@
 Name: elfutils
-Version: 0.186
-%global baserelease 5
+Version: 0.187
+%global baserelease 4
 Release: %{baserelease}%{?dist}
 URL: http://elfutils.org/
 %global source_url ftp://sourceware.org/pub/elfutils/%{version}/
@@ -63,6 +63,14 @@ BuildRequires: gettext-devel
 %endif
 
 # Patches
+# https://bugzilla.redhat.com/show_bug.cgi?id=2080957
+Patch1: elfutils-0.187-csh-profile.patch
+# https://sourceware.org/bugzilla/show_bug.cgi?id=29117
+Patch2: elfutils-0.187-debuginfod-client-fd-leak.patch
+# https://sourceware.org/bugzilla/show_bug.cgi?id=29122
+Patch3: elfutils-0.187-mhd_no_dual_stack.patch
+# https://sourceware.org/bugzilla/show_bug.cgi?id=29123
+Patch4: elfutils-0.187-mhd_epoll.patch
 
 %description
 Elfutils is a collection of utilities, including stack (to show
@@ -421,6 +429,25 @@ exit 0
 %systemd_postun_with_restart debuginfod.service
 
 %changelog
+* Fri May  6 2022 Mark Wielaard <mjw@redhat.com> - 0.187-4
+- Upgrade to elfutils 0.187
+  - debuginfod: Support -C option for connection thread pooling.
+  - debuginfod-client: Negative cache file are now zero sized instead
+    of no-permission files.
+  - addr2line: The -A, --absolute option, which shows file names
+    includingthe full compilation directory is now the
+    default.  To get theold behavior use the new option --relative.
+  - readelf, elflint: Recognize FDO Packaging Metadata ELF notes
+  - libdw, debuginfo-client: Load libcurl lazily only when files need
+    to be fetched remotely. libcurl is now never loaded when
+    DEBUGINFOD_URLS is unset. And whenDEBUGINFOD_URLS is set,
+    libcurl is only loaded when the debuginfod_begin function is
+    called.
+- Add elfutils-0.187-csh-profile.patch
+- Add elfutils-0.187-debuginfod-client-fd-leak.patch
+- Add elfutils-0.187-mhd_no_dual_stack.patch
+- Add elfutils-0.187-mhd_epoll.patch
+
 * Tue Apr 12 2022 Mark Wielaard <mjw@redhat.com> - 0.186-5
 - Add an explicit versioned requires from elfutils-debuginfod-client
   on elfutils-libelf.
