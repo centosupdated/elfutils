@@ -1,5 +1,5 @@
 Name: elfutils
-Version: 0.185
+Version: 0.186
 %global baserelease 1
 Release: %{baserelease}%{?dist}
 URL: http://elfutils.org/
@@ -42,11 +42,11 @@ BuildRequires: pkgconfig(libarchive) >= 3.1.2
 # For tests need to bunzip2 test files.
 BuildRequires: bzip2
 BuildRequires: zstd
-# For the run-debuginfod-find.sh test case in %%check for /usr/sbin/ss
+# For the run-debuginfod-find.sh test case in %%check for /usr/sbin/ss etc.
 BuildRequires: iproute
+BuildRequires: procps
 BuildRequires: bsdtar
 BuildRequires: curl
-BuildRequires: procps
 
 BuildRequires: automake
 BuildRequires: autoconf
@@ -62,6 +62,8 @@ BuildRequires: gettext-devel
 %endif
 
 # Patches
+
+Patch1: elfutils-0.186-brew-testsuite-workaround.patch
 
 %description
 Elfutils is a collection of utilities, including stack (to show
@@ -251,9 +253,7 @@ The ELF/DWARF file searching functions in libdwfl can query
 such servers to download those files on demand.
 
 %prep
-%setup -q
-
-# Apply patches
+%autosetup -p1
 
 autoreconf -f -v -i
 
@@ -274,11 +274,10 @@ RPM_OPT_FLAGS="${RPM_OPT_FLAGS} -Wformat"
 trap 'cat config.log' EXIT
 %configure CFLAGS="$RPM_OPT_FLAGS -fexceptions"
 trap '' EXIT
-%make_build -s
+%make_build
 
 %install
-rm -rf ${RPM_BUILD_ROOT}
-%make_install -s
+%make_install
 
 chmod +x ${RPM_BUILD_ROOT}%{_prefix}/%{_lib}/lib*.so*
 
@@ -301,7 +300,12 @@ touch ${RPM_BUILD_ROOT}%{_localstatedir}/cache/debuginfod/debuginfod.sqlite
 # Record some build root versions in build.log
 uname -r; rpm -q binutils gcc glibc || true
 
-%make_build -s check || (cat tests/test-suite.log; true)
+# Workaround for ppc64le brew builds which might fail the debuginfod checks.
+%ifarch ppc64le
+%make_build check || (cat tests/test-suite.log; true)
+%else
+%make_build check || (cat tests/test-suite.log; false)
+%endif
 
 # Only the latest Fedora and EPEL have these scriptlets,
 # older Fedora and plain RHEL don't.
@@ -404,6 +408,7 @@ fi
 %{_libdir}/libdebuginfod.so.*
 %{_bindir}/debuginfod-find
 %{_mandir}/man1/debuginfod-find.1*
+%{_mandir}/man7/debuginfod*.7*
 
 %files debuginfod-client-devel
 %defattr(-,root,root)
@@ -437,6 +442,30 @@ exit 0
 %systemd_postun_with_restart debuginfod.service
 
 %changelog
+* Thu Nov 11 2021 Mark Wielaard <mjw@redhat.com> - 0.186-1
+- Upgrade to upstream 0.186
+  - debuginfod-client: Default $DEBUGINFOD_URLS is computed from
+    drop-in files /etc/debuginfod/*.urls rather than
+    hardcoded into the /etc/profile.d/debuginfod*
+    scripts.
+    Add $DEBUGINFOD_MAXSIZE and $DEBUGINFOD_MAXTIME settings
+    for skipping large/slow transfers.
+    Add $DEBUGINFOD_RETRY for retrying aborted lookups.
+  - debuginfod: Supply extra HTTP response headers, describing
+    archive/file names that satisfy the requested buildid content.
+    Support -d :memory: option for in-memory databases.
+    Protect against loops in federated server configurations.
+    Add -r option to use -I/-X regexes for grooming stale files.
+    Protect against wasted CPU from duplicate concurrent requests.
+    Limit the duration of groom ops roughly to rescan (-t) times.
+    Add --passive mode for serving from read-only database.
+    Several other performance improvements & prometheus metrics.
+  - libdw: Support for the NVIDIA Cuda line map extensions.
+    DW_LNE_NVIDIA_inlined_call and DW_LNE_NVIDIA_set_function_name
+    are defined in dwarf.h. New functions dwarf_linecontext and
+    dwarf_linefunctionname.
+  - translations: Update Japanese translation.
+
 * Thu May 27 2021 Mark Wielaard <mjw@redhat.com> - 0.185-1
 - Upgrade to upstream 0.185
 
