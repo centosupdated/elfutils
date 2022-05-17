@@ -1,6 +1,6 @@
 Name: elfutils
-Version: 0.186
-%global baserelease 1
+Version: 0.187
+%global baserelease 4
 Release: %{baserelease}%{?dist}
 URL: http://elfutils.org/
 %global source_url ftp://sourceware.org/pub/elfutils/%{version}/
@@ -62,8 +62,14 @@ BuildRequires: gettext-devel
 %endif
 
 # Patches
-
-Patch1: elfutils-0.186-brew-testsuite-workaround.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=2080957
+Patch1: elfutils-0.187-csh-profile.patch
+# https://sourceware.org/bugzilla/show_bug.cgi?id=29117
+Patch2: elfutils-0.187-debuginfod-client-fd-leak.patch
+# https://sourceware.org/bugzilla/show_bug.cgi?id=29122
+Patch3: elfutils-0.187-mhd_no_dual_stack.patch
+# https://sourceware.org/bugzilla/show_bug.cgi?id=29123
+Patch4: elfutils-0.187-mhd_epoll.patch
 
 %description
 Elfutils is a collection of utilities, including stack (to show
@@ -211,6 +217,9 @@ License: GPLv3+ and (GPLv2+ or LGPLv3+)
 %if 0%{!?_isa:1}
 Provides: elfutils-debuginfod-client%{depsuffix} = %{version}-%{release}
 %endif
+# For debuginfod-find binary
+Requires: elfutils-libs%{depsuffix} = %{version}-%{release}
+Requires: elfutils-libelf%{depsuffix} = %{version}-%{release}
 
 %package debuginfod-client-devel
 Summary: Libraries and headers to build debuginfod client applications
@@ -272,7 +281,12 @@ RPM_OPT_FLAGS="${RPM_OPT_FLAGS} -Wformat"
 
 
 trap 'cat config.log' EXIT
+
+%if 0%{?centos} >= 8
+%configure CFLAGS="$RPM_OPT_FLAGS -fexceptions" --enable-debuginfod-urls=https://debuginfod.centos.org/
+%else
 %configure CFLAGS="$RPM_OPT_FLAGS -fexceptions"
+%endif
 trap '' EXIT
 %make_build
 
@@ -281,9 +295,11 @@ trap '' EXIT
 
 chmod +x ${RPM_BUILD_ROOT}%{_prefix}/%{_lib}/lib*.so*
 
+%if 0%{?centos} < 8
 # We don't have standard DEBUGINFOD_URLS yet.
 rm ${RPM_BUILD_ROOT}%{_sysconfdir}/profile.d/debuginfod.sh
 rm ${RPM_BUILD_ROOT}%{_sysconfdir}/profile.d/debuginfod.csh
+%endif
 
 %find_lang %{name}
 
@@ -300,12 +316,9 @@ touch ${RPM_BUILD_ROOT}%{_localstatedir}/cache/debuginfod/debuginfod.sqlite
 # Record some build root versions in build.log
 uname -r; rpm -q binutils gcc glibc || true
 
-# Workaround for ppc64le brew builds which might fail the debuginfod checks.
-%ifarch ppc64le
+# See rhbz #2060731 and #2055510. The ; true really should be ; false
+# but for some reason brew builds can cause test-suite failures.
 %make_build check || (cat tests/test-suite.log; true)
-%else
-%make_build check || (cat tests/test-suite.log; false)
-%endif
 
 # Only the latest Fedora and EPEL have these scriptlets,
 # older Fedora and plain RHEL don't.
@@ -409,6 +422,10 @@ fi
 %{_bindir}/debuginfod-find
 %{_mandir}/man1/debuginfod-find.1*
 %{_mandir}/man7/debuginfod*.7*
+%if 0%{?centos} >= 8
+%{_sysconfdir}/profile.d/debuginfod.*
+%{_sysconfdir}/debuginfod/*.urls
+%endif
 
 %files debuginfod-client-devel
 %defattr(-,root,root)
@@ -442,6 +459,31 @@ exit 0
 %systemd_postun_with_restart debuginfod.service
 
 %changelog
+* Fri May  6 2022 Mark Wielaard <mjw@redhat.com> - 0.187-4
+- Upgrade to elfutils 0.187
+  - debuginfod: Support -C option for connection thread pooling.
+  - debuginfod-client: Negative cache file are now zero sized instead
+    of no-permission files.
+  - addr2line: The -A, --absolute option, which shows file names
+    includingthe full compilation directory is now the
+    default.  To get theold behavior use the new option --relative.
+  - readelf, elflint: Recognize FDO Packaging Metadata ELF notes
+  - libdw, debuginfo-client: Load libcurl lazily only when files need
+    to be fetched remotely. libcurl is now never loaded when
+    DEBUGINFOD_URLS is unset. And whenDEBUGINFOD_URLS is set,
+    libcurl is only loaded when the debuginfod_begin function is
+    called.
+- Add elfutils-0.187-csh-profile.patch
+- Add elfutils-0.187-debuginfod-client-fd-leak.patch
+- Add elfutils-0.187-mhd_no_dual_stack.patch
+- Add elfutils-0.187-mhd_epoll.patch
+- Add an explicit versioned requires from elfutils-debuginfod-client
+  on elfutils-libs and elfutils-libelf.
+- Remove brew testsuite workarounds
+
+* Thu Feb 10 2022 Frank Ch. Eigler <fche@redhat.com> - 0.186-2
+- rhbz2052574: enable debuginfod.centos.org support by default
+
 * Thu Nov 11 2021 Mark Wielaard <mjw@redhat.com> - 0.186-1
 - Upgrade to upstream 0.186
   - debuginfod-client: Default $DEBUGINFOD_URLS is computed from
