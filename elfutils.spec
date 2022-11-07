@@ -1,6 +1,6 @@
 Name: elfutils
 Version: 0.188
-%global baserelease 2
+%global baserelease 3
 Release: %{baserelease}%{?dist}
 URL: http://elfutils.org/
 %global source_url ftp://sourceware.org/pub/elfutils/%{version}/
@@ -75,6 +75,10 @@ BuildRequires: gettext-devel
 
 # Don't export internal function.
 Patch1: elfutils-0.188-static-extract_section.patch
+# Silence some compiler warnings
+Patch2: elfutils-0.188-compile-warnings.patch
+# The debuginfod_client object lifetime needs more careful handling
+Patch3: elfutils-0.188-debuginfod-client-lifetime.patch
 
 %description
 Elfutils is a collection of utilities, including stack (to show
@@ -451,6 +455,10 @@ exit 0
 %systemd_postun_with_restart debuginfod.service
 
 %changelog
+* Mon Nov 7 2022 Mark Wielaard <mjw@redhat.com> - 0.188-3
+- Add elfutils-0.188-compile-warnings.patch
+- Add elfutils-0.188-debuginfod-client-lifetime.patch
+
 * Wed Nov 2 2022 Mark Wielaard <mjw@redhat.com> - 0.188-1
 - Upgrade to upsteam elfutils 0.188.
 - Add elfutils-0.188-static-extract_section.patch.
