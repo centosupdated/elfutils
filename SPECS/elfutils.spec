@@ -1,6 +1,6 @@
 Name: elfutils
-Version: 0.187
-%global baserelease 4
+Version: 0.188
+%global baserelease 3
 Release: %{baserelease}%{?dist}
 URL: http://elfutils.org/
 %global source_url ftp://sourceware.org/pub/elfutils/%{version}/
@@ -47,6 +47,8 @@ BuildRequires: iproute
 BuildRequires: procps
 BuildRequires: bsdtar
 BuildRequires: curl
+# For run-debuginfod-response-headers.sh test case
+BuildRequires: socat
 
 BuildRequires: automake
 BuildRequires: autoconf
@@ -62,14 +64,13 @@ BuildRequires: gettext-devel
 %endif
 
 # Patches
-# https://bugzilla.redhat.com/show_bug.cgi?id=2080957
-Patch1: elfutils-0.187-csh-profile.patch
-# https://sourceware.org/bugzilla/show_bug.cgi?id=29117
-Patch2: elfutils-0.187-debuginfod-client-fd-leak.patch
-# https://sourceware.org/bugzilla/show_bug.cgi?id=29122
-Patch3: elfutils-0.187-mhd_no_dual_stack.patch
-# https://sourceware.org/bugzilla/show_bug.cgi?id=29123
-Patch4: elfutils-0.187-mhd_epoll.patch
+
+# Don't export internal function.
+Patch1: elfutils-0.188-static-extract_section.patch
+# Silence some compiler warnings
+Patch2: elfutils-0.188-compile-warnings.patch
+# The debuginfod_client object lifetime needs more careful handling
+Patch3: elfutils-0.188-debuginfod-client-lifetime.patch
 
 %description
 Elfutils is a collection of utilities, including stack (to show
@@ -439,8 +440,9 @@ fi
 %{_bindir}/debuginfod
 %config(noreplace) %{_sysconfdir}/sysconfig/debuginfod
 %{_unitdir}/debuginfod.service
-%{_sysconfdir}/sysconfig/debuginfod
-%{_mandir}/man8/debuginfod.8*
+%{_mandir}/man8/debuginfod*.8*
+%{_mandir}/man7/debuginfod*.7*
+
 
 %dir %attr(0700,debuginfod,debuginfod) %{_localstatedir}/cache/debuginfod
 %ghost %attr(0600,debuginfod,debuginfod) %{_localstatedir}/cache/debuginfod/debuginfod.sqlite
@@ -459,6 +461,14 @@ exit 0
 %systemd_postun_with_restart debuginfod.service
 
 %changelog
+* Mon Nov 7 2022 Mark Wielaard <mjw@redhat.com> - 0.188-3
+- Add elfutils-0.188-compile-warnings.patch
+- Add elfutils-0.188-debuginfod-client-lifetime.patch
+
+* Wed Nov 2 2022 Mark Wielaard <mjw@redhat.com> - 0.188-1
+- Upgrade to upsteam elfutils 0.188.
+- Add elfutils-0.188-static-extract_section.patch.
+
 * Fri May  6 2022 Mark Wielaard <mjw@redhat.com> - 0.187-4
 - Upgrade to elfutils 0.187
   - debuginfod: Support -C option for connection thread pooling.
