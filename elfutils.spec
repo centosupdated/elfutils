@@ -1,6 +1,6 @@
 Name: elfutils
 Version: 0.189
-%global baserelease 1
+%global baserelease 2
 Release: %{baserelease}%{?dist}
 URL: http://elfutils.org/
 %global source_url ftp://sourceware.org/pub/elfutils/%{version}/
@@ -73,6 +73,8 @@ BuildRequires: gettext-devel
 
 # Patches
 
+# elfcompress: Don't compress if section already compressed unless forced
+Patch1: elfutils-0.189-elfcompress.patch
 
 %description
 Elfutils is a collection of utilities, including stack (to show
@@ -449,6 +451,9 @@ exit 0
 %systemd_postun_with_restart debuginfod.service
 
 %changelog
+* Mon Apr 24 2023 Mark Wielaard <mjw@redhat.com> - 0.189-2
+- Add elfutils-0.189-elfcompress.patch
+
 * Tue Apr 4 2023 Mark Wielaard <mjw@redhat.com> - 0.189-1
 - Upgrade to upsteam elfutils 0.189.
 
