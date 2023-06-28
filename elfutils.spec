@@ -75,6 +75,8 @@ BuildRequires: gettext-devel
 
 # elfcompress: Don't compress if section already compressed unless forced
 Patch1: elfutils-0.189-elfcompress.patch
+# libelf: Replace list of elf_getdata_rawchunk results with a tree
+Patch2: elfutils-0.189-elf_getdata_rawchunk.patch
 
 %description
 Elfutils is a collection of utilities, including stack (to show
@@ -451,6 +453,9 @@ exit 0
 %systemd_postun_with_restart debuginfod.service
 
 %changelog
+* Wed Jun 28 2023 Mark Wielaard <mjw@redhat.com>
+- Add elfutils-0.189-elf_getdata_rawchunk.patch
+
 * Mon Apr 24 2023 Mark Wielaard <mjw@redhat.com> - 0.189-2
 - Add elfutils-0.189-elfcompress.patch
 
