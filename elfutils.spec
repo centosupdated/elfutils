@@ -1,6 +1,6 @@
 Name: elfutils
 Version: 0.189
-%global baserelease 2
+%global baserelease 3
 Release: %{baserelease}%{?dist}
 URL: http://elfutils.org/
 %global source_url ftp://sourceware.org/pub/elfutils/%{version}/
@@ -77,6 +77,8 @@ BuildRequires: gettext-devel
 Patch1: elfutils-0.189-elfcompress.patch
 # libelf: Replace list of elf_getdata_rawchunk results with a tree
 Patch2: elfutils-0.189-elf_getdata_rawchunk.patch
+# PR29696: Removed secondary fd close in cache config causing race condition
+Patch3: elfutils-0.189-debuginfod_config_cache-double-close.patch
 
 %description
 Elfutils is a collection of utilities, including stack (to show
@@ -453,8 +455,9 @@ exit 0
 %systemd_postun_with_restart debuginfod.service
 
 %changelog
-* Wed Jun 28 2023 Mark Wielaard <mjw@redhat.com>
+* Wed Jun 28 2023 Mark Wielaard <mjw@redhat.com> - 0.189-3
 - Add elfutils-0.189-elf_getdata_rawchunk.patch
+- Add elfutils-0.189-debuginfod_config_cache-double-close.patch
 
 * Mon Apr 24 2023 Mark Wielaard <mjw@redhat.com> - 0.189-2
 - Add elfutils-0.189-elfcompress.patch
