@@ -1,12 +1,13 @@
 Name: elfutils
 Version: 0.190
-%global baserelease 1
+%global baserelease 2
 Release: %{baserelease}%{?dist}
 URL: http://elfutils.org/
 %global source_url ftp://sourceware.org/pub/elfutils/%{version}/
 License: GPLv3+ and (GPLv2+ or LGPLv3+) and GFDL
 Source: %{?source_url}%{name}-%{version}.tar.bz2
 Source1: elfutils-debuginfod.sysusers
+Source2: testcore-noncontig.bz2
 Summary: A collection of utilities and DSOs to handle ELF files and DWARF data
 
 # Needed for isa specific Provides and Requires.
@@ -72,7 +73,8 @@ BuildRequires: gettext-devel
 %endif
 
 # Patches
-
+# RHEL-18913: Fix handling of corefiles with non-contiguous segments.
+Patch1: elfutils-0.190-fix-core-noncontig.patch
 
 %description
 Elfutils is a collection of utilities, including stack (to show
@@ -259,6 +261,8 @@ autoreconf -f -v -i
 # In case the above patches added any new test scripts, make sure they
 # are executable.
 find . -name \*.sh ! -perm -0100 -print | xargs chmod +x
+
+cp %{SOURCE2} tests
 
 %build
 # Remove -Wall from default flags.  The makefiles enable enough warnings
@@ -449,6 +453,9 @@ exit 0
 %systemd_postun_with_restart debuginfod.service
 
 %changelog
+* Fri Dec  8 2023 Aaron Merey <amerey@redhat.com> - 0.190-2
+- Add elfutils-0.190-fix-core-noncontig.patch
+
 * Fri Nov  3 2023 Mark Wielaard <mjw@redhat.com> - 0.190-1
 - Upgrade to upstream elfutils 0.190
 - Add eu-srcfiles
