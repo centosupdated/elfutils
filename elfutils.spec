@@ -1,6 +1,6 @@
 Name: elfutils
 Version: 0.190
-%global baserelease 1
+%global baserelease 2
 Release: %{baserelease}%{?dist}
 URL: http://elfutils.org/
 %global source_url ftp://sourceware.org/pub/elfutils/%{version}/
@@ -72,7 +72,8 @@ BuildRequires: gettext-devel
 %endif
 
 # Patches
-
+# RHEL-18913: Fix handling of corefiles with non-contiguous segments.
+Patch1: elfutils-0.190-fix-core-noncontig.patch
 
 %description
 Elfutils is a collection of utilities, including stack (to show
@@ -449,6 +450,9 @@ exit 0
 %systemd_postun_with_restart debuginfod.service
 
 %changelog
+* Fri Dec  8 2023 Aaron Merey <amerey@redhat.com> - 0.190-2
+- Add elfutils-0.190-fix-core-noncontig.patch
+
 * Fri Nov  3 2023 Mark Wielaard <mjw@redhat.com> - 0.190-1
 - Upgrade to upstream elfutils 0.190
 - Add eu-srcfiles
