@@ -3,8 +3,8 @@
 %bcond_with static
 
 Name: elfutils
-Version: 0.191
-%global baserelease 4
+Version: 0.192
+%global baserelease 1
 Release: %{baserelease}%{?dist}
 URL: http://elfutils.org/
 %global source_url ftp://sourceware.org/pub/elfutils/%{version}/
@@ -39,6 +39,8 @@ BuildRequires: pkgconfig(libmicrohttpd) >= 0.9.33
 BuildRequires: pkgconfig(libcurl) >= 7.29.0
 BuildRequires: pkgconfig(sqlite3) >= 3.7.17
 BuildRequires: pkgconfig(libarchive) >= 3.1.2
+# For debugindod metadata query
+BuildRequires: pkgconfig(json-c) >= 0.11
 
 # For tests need to bunzip2 test files.
 BuildRequires: bzip2
@@ -71,6 +73,9 @@ BuildRequires: gettext-devel
 %endif
 
 # Patches
+
+# Include libeu.a objects in libelf.a for static linking.
+Patch1: elfutils-0.192-libelf-static.patch
 
 %description
 Elfutils is a collection of utilities, including stack (to show
@@ -429,6 +434,9 @@ fi
 %{_libdir}/libelf.so
 %{_libdir}/pkgconfig/libelf.pc
 %{_mandir}/man3/elf_*.3*
+%{_mandir}/man3/elf32_*.3*
+%{_mandir}/man3/elf64_*.3*
+%{_mandir}/man3/libelf.3*
 
 %if %{with static}
 %files libelf-devel-static
@@ -447,6 +455,7 @@ fi
 %{_mandir}/man1/debuginfod-find.1*
 %{_mandir}/man7/debuginfod*.7*
 %{_sysconfdir}/profile.d/debuginfod.*
+%config(noreplace) %{_datadir}/fish/vendor_conf.d/*
 %if 0%{?centos} >= 8
 %{_sysconfdir}/debuginfod/*.urls
 %endif
@@ -488,6 +497,14 @@ exit 0
 %systemd_postun_with_restart debuginfod.service
 
 %changelog
+* Wed Oct 23 2024 Aaron Merey <amerey@redhat.com> - 0.192-1
+- Upgrade to upstream elfutils 0.192
+- Drop upstreamed patches
+  elfutils-0.190-riscv-flatten.patch
+  elfutils-0.191-riscv-flatten.patch
+  elfutils-0.191-profile-empty-urls.patch
+- Add elfutils-0.192-libelf-static.patch
+
 * Fri Apr 19 2024 Aaron Merey <amerey@redhat.com> - 0.191-3
 - eu-srcfiles directly links to libdebuginfod.so so explicitly
   Require elfutils-debuginfod-client not just Recommends.
