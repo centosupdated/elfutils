@@ -4,7 +4,7 @@
 
 Name: elfutils
 Version: 0.192
-%global baserelease 1
+%global baserelease 2
 Release: %{baserelease}%{?dist}
 URL: http://elfutils.org/
 %global source_url ftp://sourceware.org/pub/elfutils/%{version}/
@@ -15,6 +15,13 @@ Summary: A collection of utilities and DSOs to handle ELF files and DWARF data
 
 # Needed for isa specific Provides and Requires.
 %global depsuffix %{?_isa}%{!?_isa:-%{_arch}}
+
+# eu-stacktrace currently only supports x86_64
+%ifarch x86_64
+%global enable_stacktrace 1
+%else
+%global enable_stacktrace 0
+%endif
 
 Requires: elfutils-libelf%{depsuffix} = %{version}-%{release}
 Requires: elfutils-libs%{depsuffix} = %{version}-%{release}
@@ -53,6 +60,11 @@ BuildRequires: curl
 # For run-debuginfod-response-headers.sh test case
 BuildRequires: socat
 
+# For eu-stacktrace
+%if %{enable_stacktrace}
+BuildRequires: sysprof-capture-devel
+%endif
+
 BuildRequires: automake
 BuildRequires: autoconf
 BuildRequires: gettext-devel
@@ -76,6 +88,9 @@ BuildRequires: gettext-devel
 
 # Include libeu.a objects in libelf.a for static linking.
 Patch1: elfutils-0.192-libelf-static.patch
+
+# Fix eu-stacktrace LTO build error.
+Patch2: elfutils-0.192-stacktrace-lto.patch
 
 %description
 Elfutils is a collection of utilities, including stack (to show
@@ -303,11 +318,14 @@ RPM_OPT_FLAGS="${RPM_OPT_FLAGS} -Wformat"
 
 trap 'cat config.log' EXIT
 
+%configure CFLAGS="$RPM_OPT_FLAGS" \
 %if 0%{?centos} >= 8
-%configure CFLAGS="$RPM_OPT_FLAGS" --enable-debuginfod-urls=https://debuginfod.centos.org/
-%else
-%configure CFLAGS="$RPM_OPT_FLAGS"
+	--enable-debuginfod-urls=%{dist_debuginfod_url} \
 %endif
+%if %{enable_stacktrace}
+	--enable-stacktrace \
+%endif
+	--enable-debuginfod
 trap '' EXIT
 %make_build
 
@@ -390,6 +408,9 @@ fi
 %{_bindir}/eu-size
 %{_bindir}/eu-srcfiles
 %{_bindir}/eu-stack
+%if %{enable_stacktrace}
+%{_bindir}/eu-stacktrace
+%endif
 %{_bindir}/eu-strings
 %{_bindir}/eu-strip
 %{_bindir}/eu-unstrip
@@ -497,6 +518,10 @@ exit 0
 %systemd_postun_with_restart debuginfod.service
 
 %changelog
+* Thu Oct 24 2024 Aaron Merey <amerey@redhat.com> - 0.192-2
+- Enable eu-stacktrace on x86_64
+- Add elfutils-0.192-stacktrace-lto.patch
+
 * Wed Oct 23 2024 Aaron Merey <amerey@redhat.com> - 0.192-1
 - Upgrade to upstream elfutils 0.192
 - Drop upstreamed patches
